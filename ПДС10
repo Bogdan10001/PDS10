@@ -1,0 +1,83 @@
+#include <iostream>
+#include <fstream>
+#include <vector>
+#include <iomanip> // Для форматування виводу (setw)
+
+using namespace std;
+
+int main() {
+    // Налаштування кодування для коректного виводу кирилиці
+    setlocale(LC_ALL, "ukr");
+
+    // 1. Відкриття файлу з графом
+    string inputFileName = "graph.txt";
+    ifstream inputFile(inputFileName);
+
+    if (!inputFile.is_open()) {
+        cerr << "Помилка: Не вдалося відкрити файл " << inputFileName << endl;
+        cerr << "Переконайтеся, що файл створено в тій самій папці, що і програма." << endl;
+        return 1;
+    }
+
+    int n, m; // n - кількість вершин, m - кількість ребер
+    inputFile >> n >> m;
+
+    // Створення матриці ваг (ініціалізуємо нулями)
+    // Розмір n x n
+    vector<vector<int>> matrix(n, vector<int>(n, 0));
+
+    // Зчитування ребер
+    int u, v, w;
+    for (int i = 0; i < m; i++) {
+        inputFile >> u >> v >> w;
+
+        // Перевірка на коректність індексів вершин
+        if (u >= 0 && u < n && v >= 0 && v < n) {
+            matrix[u][v] = w;
+        }
+        else {
+            cerr << "Попередження: некоректні вершини у рядку " << i + 2 << endl;
+        }
+    }
+
+    inputFile.close();
+
+    // 2. Вивід матриці на екран
+    cout << "\n--- Матриця ваг графа ---\n";
+    cout << "   ";
+    for (int i = 0; i < n; i++) cout << setw(3) << i; // Заголовки стовпців
+    cout << endl;
+
+    for (int i = 0; i < n; i++) {
+        cout << setw(2) << i << "|"; // Заголовок рядка
+        for (int j = 0; j < n; j++) {
+            cout << setw(3) << matrix[i][j];
+        }
+        cout << endl;
+    }
+
+    // 3. Запис матриці у вихідний файл
+    string outputFileName;
+    cout << "\nВведіть ім'я файлу для збереження результату (наприклад, result.txt): ";
+    cin >> outputFileName;
+
+    ofstream outputFile(outputFileName);
+    if (!outputFile.is_open()) {
+        cerr << "Помилка: Не вдалося створити файл " << outputFileName << endl;
+        return 1;
+    }
+
+    // Записуємо те саме у файл
+    outputFile << n << endl; // Можна записати розмірність на початку
+    for (int i = 0; i < n; i++) {
+        for (int j = 0; j < n; j++) {
+            outputFile << matrix[i][j] << (j == n - 1 ? "" : " ");
+        }
+        outputFile << endl;
+    }
+
+    outputFile.close();
+    cout << "Матрицю успішно збережено у файл " << outputFileName << endl;
+
+    return 0;
+}
